@@ -32,13 +32,20 @@ test('a dynamic url is always paired with a resolve block or a seeded id', () =>
     }
 });
 
-test('list views assert a minimum row count', () => {
+test('list views assert a minimum row count or the explicit fuel integration empty state', () => {
     // The check that turns "the seeder produced nothing for this resource" into a failed run
     // instead of a published screenshot of an empty state.
     const listEntries = manifest.entries.filter((entry) => entry.file.endsWith('-list'));
     assert.ok(listEntries.length > 0, 'expected at least one list entry');
     for (const entry of listEntries) {
-        assert.ok(entry.expectRows?.min > 0, `[${entry.id}] is a list view with no expectRows.min`);
+        if (entry.expectEmpty) {
+            assert.equal(entry.id, 'fuel-integrations', 'unexpected intentional empty list');
+            assert.equal(entry.expectEmpty.selector, '.fleetops-provider-connections-panel');
+            assert.equal(entry.expectEmpty.text, 'No fuel connections found');
+            assert.equal(entry.expectRows, undefined);
+        } else {
+            assert.ok(entry.expectRows?.min > 0, `[${entry.id}] is a list view with no expectRows.min`);
+        }
     }
 });
 

@@ -665,7 +665,8 @@ export default {
             // recipes/fuel-provider-integrations: the integrations page (intro/empty state
             // is the honest picture until a provider is connected).
             url: '/fleet-ops/connectivity/fuel-integrations',
-            waitFor: 'main',
+            waitFor: '.fleetops-provider-connections-panel',
+            expectEmpty: { selector: '.fleetops-provider-connections-panel', text: 'No fuel connections found' },
             extraSettleMs: 1200,
         },
 

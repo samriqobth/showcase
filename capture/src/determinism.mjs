@@ -581,6 +581,11 @@ export async function waitForQuiescence(page, entry, { timeout = 45_000, mapProv
         }
     }
 
+    if (entry.expectEmpty) {
+        const { selector, text } = entry.expectEmpty;
+        await page.locator(selector).getByText(text, { exact: true }).waitFor({ state: 'visible', timeout });
+    }
+
     if (entry.expectRows) {
         const { selector, min } = entry.expectRows;
         // An empty table screenshots as a perfectly successful run. This is the check that

@@ -88,12 +88,23 @@ test('surfaces a transport error with the url', async () => {
 test('resolveAll only touches entries that declare a resolve block', async () => {
     stubFetch(() => ({ json: { data: [{ name: 'Amara Chen', public_id: 'driver_abc123' }] } }));
 
-    const ids = await resolveAll(API, [
+    const result = await resolveAll(API, [
         { id: 'drivers-list', url: '/fleet-ops/manage/drivers' },
         { id: 'driver-details', resolve: SPEC, url: ({ publicId }) => `/x/${publicId}` },
     ]);
 
-    assert.deepEqual(ids, { 'driver-details': 'driver_abc123' });
+    assert.deepEqual(result, { ids: { 'driver-details': 'driver_abc123' }, failures: {} });
+});
+
+test('resolveAll reports a missing fixture and continues resolving other entries', async () => {
+    stubFetch(() => ({ json: { data: [{ name: 'Amara Chen', public_id: 'driver_abc123' }] } }));
+    const result = await resolveAll(API, [
+        { id: 'missing', resolve: { ...SPEC, match: { field: 'name', value: 'Missing' } } },
+        { id: 'driver-details', resolve: SPEC },
+    ]);
+    assert.deepEqual(result.ids, { 'driver-details': 'driver_abc123' });
+    assert.deepEqual(Object.keys(result.failures), ['missing']);
+    assert.match(result.failures.missing, /expected exactly 1 record.*got 0/s);
 });
 
 test('assertFixturesAgree passes when the seeder and the resolver agree', () => {
