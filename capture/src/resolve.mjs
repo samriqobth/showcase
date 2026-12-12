@@ -78,8 +78,8 @@ async function getRows(url, headers) {
  * Resolve every entry in the manifest that declares a `resolve` block.
  *
  * Runs before the browser launches so a data problem costs a few seconds rather than a
- * whole capture pass, and returns a plain { [entryId]: publicId } map that url() callbacks
- * read from.
+ * whole capture pass, and returns { ids, failures }. The ids map feeds url() callbacks;
+ * failures maps unresolved entry IDs to diagnostic messages.
  */
 export async function resolveAll(api, entries) {
     const ids = {};
